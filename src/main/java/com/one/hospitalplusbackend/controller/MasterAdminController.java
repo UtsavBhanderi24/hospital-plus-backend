@@ -53,4 +53,12 @@ public class MasterAdminController {
         masterAdminService.updatePassword(request);
         return ApiResponse.success("Password updated successfully");
     }
+
+    @PostMapping("/logout")
+    public ApiResponse<Object> logout(
+            @RequestBody MasterAdminDto.RefreshTokenRequest request
+    ) {
+        masterAdminService.logout(request);
+        return ApiResponse.success("Logout successful");
+    }
 }

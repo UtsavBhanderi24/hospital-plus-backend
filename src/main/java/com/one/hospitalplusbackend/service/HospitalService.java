@@ -7,6 +7,7 @@ import com.one.hospitalplusbackend.exception.ResourceNotFoundException;
 import com.one.hospitalplusbackend.repository.HospitalRepository;
 import com.one.hospitalplusbackend.util.AppUtil;
 import com.one.hospitalplusbackend.util.IdGeneratorUtil;
+import com.one.hospitalplusbackend.util.ImageUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class HospitalService {
             String email,
             String password,
             Integer bedCapacity,
+            String country,
             String state,
             String city,
             String area,
@@ -52,6 +54,10 @@ public class HospitalService {
 
         if (hospitalRepository.existsByEmail(normalizedEmail)) {
             throw new RuntimeException("Hospital email already registered");
+        }
+
+        if (hospitalRepository.existsByPhoneNumber(phoneNumber)) {
+            throw new RuntimeException("Hospital phone number already registered");
         }
 
         if (hospitalRepository.existsByRegistrationNumber(registrationNumber)) {
@@ -69,6 +75,7 @@ public class HospitalService {
                 .email(normalizedEmail)
                 .password(passwordEncoder.encode(password))
                 .bedCapacity(bedCapacity)
+                .country(country)
                 .state(state)
                 .city(city)
                 .area(area)
@@ -76,14 +83,18 @@ public class HospitalService {
                 .address(address)
                 .specialities(specialities)
                 .operationalStatus(normalizeOperationalStatus(operationalStatus))
-                .isActive("ACTIVE".equalsIgnoreCase(operationalStatus))
+                .isActive("ACTIVE".equalsIgnoreCase(normalizeOperationalStatus(operationalStatus)))
                 .isVerified(true)
                 .build();
 
         Hospital saved = hospitalRepository.save(hospital);
 
         saved.setHospitalId(
-                IdGeneratorUtil.generateHospitalId(saved.getName(), saved.getId())
+                IdGeneratorUtil.generateHospitalId(
+                        saved.getName(),
+                        saved.getCity(),
+                        saved.getId()
+                )
         );
 
         if (image != null && !image.isEmpty()) {
@@ -115,6 +126,7 @@ public class HospitalService {
             String email,
             String password,
             Integer bedCapacity,
+            String country,
             String state,
             String city,
             String area,
@@ -143,11 +155,22 @@ public class HospitalService {
         }
 
         if (phoneNumber != null && !phoneNumber.isBlank()) {
+            if (!phoneNumber.equals(hospital.getPhoneNumber())
+                    && hospitalRepository.existsByPhoneNumber(phoneNumber)) {
+                throw new RuntimeException("Hospital phone number already registered");
+            }
             hospital.setPhoneNumber(phoneNumber);
         }
 
         if (email != null && !email.isBlank()) {
-            hospital.setEmail(AppUtil.normalizeEmail(email));
+            String normalizedEmail = AppUtil.normalizeEmail(email);
+
+            if (!normalizedEmail.equals(hospital.getEmail())
+                    && hospitalRepository.existsByEmail(normalizedEmail)) {
+                throw new RuntimeException("Hospital email already registered");
+            }
+
+            hospital.setEmail(normalizedEmail);
         }
 
         if (password != null && !password.isBlank()) {
@@ -156,6 +179,10 @@ public class HospitalService {
 
         if (bedCapacity != null) {
             hospital.setBedCapacity(bedCapacity);
+        }
+
+        if (country != null && !country.isBlank()) {
+            hospital.setCountry(country);
         }
 
         if (state != null && !state.isBlank()) {
@@ -170,7 +197,7 @@ public class HospitalService {
             hospital.setArea(area);
         }
 
-        if (zipcode != null) {
+        if (zipcode != null && !zipcode.isBlank()) {
             hospital.setZipcode(zipcode);
         }
 
@@ -223,17 +250,23 @@ public class HospitalService {
         validateImage(image);
 
         try {
-            Path uploadDir = Paths.get(UPLOAD_BASE_DIR, hospitalId);
+            Path uploadDir = Paths.get(
+                    UPLOAD_BASE_DIR,
+                    hospitalId
+            );
+
             Files.createDirectories(uploadDir);
 
-            String extension = getExtension(image.getOriginalFilename());
-            String fileName = "image-" + hospitalId + extension;
+            String fileName = hospitalId + ".png";
             Path filePath = uploadDir.resolve(fileName);
 
-            Files.copy(
-                    image.getInputStream(),
+            byte[] compressedImage = ImageUtil.compressImageToPng(image);
+
+            Files.write(
                     filePath,
-                    StandardCopyOption.REPLACE_EXISTING
+                    compressedImage,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING
             );
 
             return "/" + filePath.toString().replace("\\", "/");
@@ -255,16 +288,6 @@ public class HospitalService {
         }
     }
 
-    private String getExtension(String originalFilename) {
-        if (originalFilename == null || !originalFilename.contains(".")) {
-            return ".png";
-        }
-
-        return originalFilename
-                .substring(originalFilename.lastIndexOf("."))
-                .toLowerCase();
-    }
-
     private String normalizeOperationalStatus(String operationalStatus) {
         if (operationalStatus == null || operationalStatus.isBlank()) {
             return "ACTIVE";
@@ -282,6 +305,7 @@ public class HospitalService {
                 .ownerName(hospital.getOwnerName())
                 .registrationNumber(hospital.getRegistrationNumber())
                 .gstNumber(hospital.getGstNumber())
+                .country(hospital.getCountry())
                 .state(hospital.getState())
                 .city(hospital.getCity())
                 .area(hospital.getArea())
@@ -311,6 +335,7 @@ public class HospitalService {
                 .registrationNumber(hospital.getRegistrationNumber())
                 .phoneNumber(hospital.getPhoneNumber())
                 .email(hospital.getEmail())
+                .country(hospital.getCountry())
                 .city(hospital.getCity())
                 .state(hospital.getState())
                 .specialities(hospital.getSpecialities())

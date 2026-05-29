@@ -9,9 +9,8 @@ public class HospitalDto {
     @Setter
     public static class LoginRequest {
 
-        @Email(message = "Invalid email")
-        @NotBlank(message = "Email is required")
-        private String email;
+        @NotBlank(message = "Phone number is required")
+        private String phoneNumber;
 
         @NotBlank(message = "Password is required")
         private String password;
@@ -33,6 +32,7 @@ public class HospitalDto {
         private String registrationNumber;
         private String gstNumber;
 
+        private String country;
         private String state;
         private String city;
         private String area;
@@ -72,6 +72,7 @@ public class HospitalDto {
         private String registrationNumber;
         private String phoneNumber;
         private String email;
+        private String country;
         private String city;
         private String state;
         private String specialities;

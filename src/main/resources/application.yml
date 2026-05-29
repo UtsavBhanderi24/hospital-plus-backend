@@ -7,6 +7,12 @@ spring:
   application:
     name: hospital-plus-backend
 
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 10MB
+
   devtools:
     restart:
       enabled: false

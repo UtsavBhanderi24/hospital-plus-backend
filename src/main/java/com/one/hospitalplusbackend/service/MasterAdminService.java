@@ -33,6 +33,10 @@ public class MasterAdminService {
             throw new RuntimeException("Email already registered");
         }
 
+        if (masterAdminRepository.existsByPhoneNumber(request.getPhoneNumber())) {
+            throw new RuntimeException("Phone number already registered");
+        }
+
         MasterAdmin masterAdmin = MasterAdmin.builder()
                 .masterAdminId("TEMP")
                 .fullName(request.getFullName())
@@ -52,17 +56,15 @@ public class MasterAdminService {
 
     public MasterAdminDto.AuthResponse login(MasterAdminDto.LoginRequest request) {
 
-        String email = AppUtil.normalizeEmail(request.getEmail());
-
-        MasterAdmin masterAdmin = masterAdminRepository.findByEmail(email)
-                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+        MasterAdmin masterAdmin = masterAdminRepository.findByPhoneNumber(request.getPhoneNumber())
+                .orElseThrow(() -> new BadCredentialsException("Invalid phone number or password"));
 
         if (!Boolean.TRUE.equals(masterAdmin.getIsActive())) {
             throw new UnauthorizedException("Master admin is inactive");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), masterAdmin.getPassword())) {
-            throw new BadCredentialsException("Invalid email or password");
+            throw new BadCredentialsException("Invalid phone number or password");
         }
 
         masterAdmin.setLastLoginDate(LocalDateTime.now());
@@ -99,13 +101,16 @@ public class MasterAdminService {
 
     public void updatePassword(MasterAdminDto.UpdatePasswordRequest request) {
 
-        String email = AppUtil.normalizeEmail(request.getEmail());
-
-        MasterAdmin masterAdmin = masterAdminRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Master admin not found"));
+        MasterAdmin masterAdmin = masterAdminRepository.findByPhoneNumber(request.getPhoneNumber())
+                .orElseThrow(() -> new ResourceNotFoundException("Master admin phone number not found"));
 
         masterAdmin.setPassword(passwordEncoder.encode(request.getNewPassword()));
         masterAdminRepository.save(masterAdmin);
+    }
+
+    // Logout
+    public void logout(MasterAdminDto.RefreshTokenRequest request) {
+        refreshTokenService.delete(request.getRefreshToken());
     }
 
     private MasterAdminDto.AuthResponse createAuthResponse(MasterAdmin masterAdmin) {

@@ -11,9 +11,13 @@ public interface HospitalRepository extends JpaRepository<Hospital, Long> {
 
     Optional<Hospital> findByEmail(String email);
 
+    Optional<Hospital> findByPhoneNumber(String phoneNumber);
+
     Optional<Hospital> findByHospitalIdAndDeletedDateIsNull(String hospitalId);
 
     boolean existsByEmail(String email);
+
+    boolean existsByPhoneNumber(String phoneNumber);
 
     boolean existsByRegistrationNumber(String registrationNumber);
 

@@ -6,6 +6,8 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <changeSet id="002-create-hospitals-table" author="utsav">
+        <validCheckSum>ANY</validCheckSum>
+
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="hospitals"/>
@@ -55,6 +57,10 @@
                 <constraints nullable="false"/>
             </column>
 
+            <column name="country" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
             <column name="state" type="VARCHAR(100)">
                 <constraints nullable="false"/>
             </column>
@@ -64,7 +70,10 @@
             </column>
 
             <column name="area" type="VARCHAR(150)"/>
-            <column name="zipcode" type="VARCHAR(20)"/>
+
+            <column name="zipcode" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
 
             <column name="address" type="VARCHAR(1000)">
                 <constraints nullable="false"/>
@@ -92,15 +101,31 @@
         </createTable>
     </changeSet>
 
-    <!-- Existing table support: add missing columns safely -->
+    <!-- Add missing columns if table already exists -->
 
-    <changeSet id="002-add-owner-name-column" author="utsav">
+    <changeSet id="002-add-country-column-if-missing" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="country"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="hospitals">
+            <column name="country" type="VARCHAR(100)" defaultValue="India">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-owner-name-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="owner_name"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="owner_name" type="VARCHAR(150)" defaultValue="Unknown Owner">
                 <constraints nullable="false"/>
@@ -108,13 +133,14 @@
         </addColumn>
     </changeSet>
 
-    <changeSet id="002-add-registration-number-column" author="utsav">
+    <changeSet id="002-add-registration-number-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="registration_number"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="registration_number" type="VARCHAR(100)" defaultValue="TEMP-REG">
                 <constraints nullable="false"/>
@@ -122,13 +148,14 @@
         </addColumn>
     </changeSet>
 
-    <changeSet id="002-add-bed-capacity-column" author="utsav">
+    <changeSet id="002-add-bed-capacity-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="bed_capacity"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="bed_capacity" type="INT" defaultValueNumeric="0">
                 <constraints nullable="false"/>
@@ -136,13 +163,14 @@
         </addColumn>
     </changeSet>
 
-    <changeSet id="002-add-city-column" author="utsav">
+    <changeSet id="002-add-city-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="city"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="city" type="VARCHAR(100)" defaultValue="Unknown City">
                 <constraints nullable="false"/>
@@ -150,13 +178,14 @@
         </addColumn>
     </changeSet>
 
-    <changeSet id="002-add-specialities-column" author="utsav">
+    <changeSet id="002-add-specialities-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="specialities"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="specialities" type="VARCHAR(1000)" defaultValue="General">
                 <constraints nullable="false"/>
@@ -164,13 +193,14 @@
         </addColumn>
     </changeSet>
 
-    <changeSet id="002-add-operational-status-column" author="utsav">
+    <changeSet id="002-add-operational-status-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="operational_status"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="operational_status" type="VARCHAR(50)" defaultValue="ACTIVE">
                 <constraints nullable="false"/>
@@ -178,34 +208,64 @@
         </addColumn>
     </changeSet>
 
-    <changeSet id="002-add-image-path-column" author="utsav">
+    <changeSet id="002-add-image-path-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="image_path"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="image_path" type="VARCHAR(500)"/>
         </addColumn>
     </changeSet>
 
-    <changeSet id="002-add-last-active-at-column" author="utsav">
+    <changeSet id="002-add-last-active-at-column-if-missing" author="utsav">
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="hospitals"/>
             <not>
                 <columnExists tableName="hospitals" columnName="last_active_at"/>
             </not>
         </preConditions>
+
         <addColumn tableName="hospitals">
             <column name="last_active_at" type="DATETIME"/>
         </addColumn>
     </changeSet>
 
-    <!-- Indexes -->
+    <!-- Fix zipcode values before NOT NULL -->
+
+    <changeSet id="002-fix-null-zipcode-values" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <columnExists tableName="hospitals" columnName="zipcode"/>
+        </preConditions>
+
+        <sql>
+            UPDATE hospitals
+            SET zipcode = '000000'
+            WHERE zipcode IS NULL OR zipcode = '';
+        </sql>
+    </changeSet>
+
+    <changeSet id="002-make-zipcode-not-null" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <columnExists tableName="hospitals" columnName="zipcode"/>
+        </preConditions>
+
+        <addNotNullConstraint
+                tableName="hospitals"
+                columnName="zipcode"
+                columnDataType="VARCHAR(20)"/>
+    </changeSet>
+
+    <!-- Safe indexes -->
 
     <changeSet id="002-add-hospital-email-index" author="utsav">
         <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
             <not>
                 <indexExists tableName="hospitals" indexName="idx_hospital_email"/>
             </not>
@@ -216,8 +276,22 @@
         </createIndex>
     </changeSet>
 
+    <changeSet id="002-add-hospital-phone-index" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <indexExists tableName="hospitals" indexName="idx_hospital_phone"/>
+            </not>
+        </preConditions>
+
+        <createIndex tableName="hospitals" indexName="idx_hospital_phone">
+            <column name="phone_number"/>
+        </createIndex>
+    </changeSet>
+
     <changeSet id="002-add-hospital-created-by-index" author="utsav">
         <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
             <not>
                 <indexExists tableName="hospitals" indexName="idx_hospital_created_by"/>
             </not>
@@ -228,20 +302,44 @@
         </createIndex>
     </changeSet>
 
-    <changeSet id="002-add-hospital-search-index" author="utsav">
+    <changeSet id="002-add-hospital-id-index" author="utsav">
         <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
             <not>
-                <indexExists tableName="hospitals" indexName="idx_hospital_search"/>
+                <indexExists tableName="hospitals" indexName="idx_hospital_id"/>
             </not>
         </preConditions>
 
-        <createIndex tableName="hospitals" indexName="idx_hospital_search">
+        <createIndex tableName="hospitals" indexName="idx_hospital_id">
             <column name="hospital_id"/>
-            <column name="name"/>
-            <column name="owner_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="002-add-hospital-registration-index" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <indexExists tableName="hospitals" indexName="idx_hospital_registration_number"/>
+            </not>
+        </preConditions>
+
+        <createIndex tableName="hospitals" indexName="idx_hospital_registration_number">
             <column name="registration_number"/>
-            <column name="city"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="002-add-hospital-location-index" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <indexExists tableName="hospitals" indexName="idx_hospital_location"/>
+            </not>
+        </preConditions>
+
+        <createIndex tableName="hospitals" indexName="idx_hospital_location">
+            <column name="country"/>
             <column name="state"/>
+            <column name="city"/>
         </createIndex>
     </changeSet>
 

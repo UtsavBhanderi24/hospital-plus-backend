@@ -30,9 +30,8 @@ public class MasterAdminDto {
     @Setter
     public static class LoginRequest {
 
-        @Email(message = "Invalid email")
-        @NotBlank(message = "Email is required")
-        private String email;
+        @NotBlank(message = "Phone number is required")
+        private String phoneNumber;
 
         @NotBlank(message = "Password is required")
         private String password;
@@ -42,9 +41,8 @@ public class MasterAdminDto {
     @Setter
     public static class UpdatePasswordRequest {
 
-        @Email(message = "Invalid email")
-        @NotBlank(message = "Email is required")
-        private String email;
+        @NotBlank(message = "Phone number is required")
+        private String phoneNumber;
 
         @NotBlank(message = "New password is required")
         @Size(min = 6, message = "Password must be minimum 6 characters")

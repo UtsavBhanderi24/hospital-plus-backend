@@ -45,6 +45,9 @@ public class Hospital {
     @Column(length = 150)
     private String area;
 
+    @Column(nullable = false, length = 100)
+    private String country;
+
     @Column(length = 20)
     private String zipcode;
 

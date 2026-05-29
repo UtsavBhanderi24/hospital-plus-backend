@@ -2,7 +2,6 @@ package com.one.hospitalplusbackend.controller;
 
 import com.one.hospitalplusbackend.dto.ApiResponse;
 import com.one.hospitalplusbackend.dto.HospitalDto;
-//import com.one.hospitalplusbackend.dto.MasterAdminDto;
 import com.one.hospitalplusbackend.security.JwtService;
 import com.one.hospitalplusbackend.service.HospitalService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,17 +43,19 @@ public class HospitalController {
 
             @RequestParam @NotNull(message = "Bed capacity is required") Integer bedCapacity,
 
+            @RequestParam @NotBlank(message = "Country is required") String country,
             @RequestParam @NotBlank(message = "State is required") String state,
             @RequestParam @NotBlank(message = "City is required") String city,
 
             @RequestParam(required = false) String area,
-            @RequestParam(required = false) String zipcode,
+
+            @RequestParam @NotBlank(message = "Zipcode is required") String zipcode,
 
             @RequestParam @NotBlank(message = "Address is required") String address,
             @RequestParam @NotBlank(message = "Specialities are required") String specialities,
             @RequestParam @NotBlank(message = "Operational status is required") String operationalStatus,
 
-            @RequestParam MultipartFile image
+            @RequestPart(value = "image", required = false) MultipartFile image
     ) {
         String masterAdminId = getLoggedInId(servletRequest);
 
@@ -70,6 +71,7 @@ public class HospitalController {
                         email,
                         password,
                         bedCapacity,
+                        country,
                         state,
                         city,
                         area,
@@ -116,6 +118,7 @@ public class HospitalController {
             @RequestParam(required = false) String email,
             @RequestParam(required = false) String password,
             @RequestParam(required = false) Integer bedCapacity,
+            @RequestParam(required = false) String country,
             @RequestParam(required = false) String state,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String area,
@@ -137,6 +140,7 @@ public class HospitalController {
                         email,
                         password,
                         bedCapacity,
+                        country,
                         state,
                         city,
                         area,
@@ -176,16 +180,6 @@ public class HospitalController {
                 Map.of("hospitals", hospitalService.searchHospitals(keyword))
         );
     }
-
-//    @PostMapping("/hospitals/private-login")
-//    public ApiResponse<MasterAdminDto.AuthResponse> privateAdminLogin(
-//            @RequestBody HospitalDto.LoginRequest request
-//    ) {
-//        return ApiResponse.success(
-//                "Hospital admin private login successful",
-//                hospitalService.privateAdminLogin(request)
-//        );
-//    }
 
     private String getLoggedInId(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");

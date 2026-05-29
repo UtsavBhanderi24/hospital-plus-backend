@@ -26,9 +26,9 @@
         </encoder>
 
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${ARCHIVE_DIR}/application-%d{yyyy-MM-dd-HH}.%i.log.gz</fileNamePattern>
-            <maxFileSize>5MB</maxFileSize>
-            <maxHistory>30</maxHistory>
+            <fileNamePattern>${ARCHIVE_DIR}/application-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>90</maxHistory>
             <totalSizeCap>1GB</totalSizeCap>
             <cleanHistoryOnStart>false</cleanHistoryOnStart>
         </rollingPolicy>
@@ -43,8 +43,8 @@
         </encoder>
 
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${ARCHIVE_DIR}/api-%d{yyyy-MM-dd-HH}.%i.log.gz</fileNamePattern>
-            <maxFileSize>5MB</maxFileSize>
+            <fileNamePattern>${ARCHIVE_DIR}/api-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
             <maxHistory>30</maxHistory>
             <totalSizeCap>1GB</totalSizeCap>
             <cleanHistoryOnStart>false</cleanHistoryOnStart>
@@ -64,8 +64,8 @@
         </encoder>
 
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${ARCHIVE_DIR}/error-%d{yyyy-MM-dd-HH}.%i.log.gz</fileNamePattern>
-            <maxFileSize>5MB</maxFileSize>
+            <fileNamePattern>${ARCHIVE_DIR}/error-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
             <maxHistory>30</maxHistory>
             <totalSizeCap>1GB</totalSizeCap>
             <cleanHistoryOnStart>false</cleanHistoryOnStart>

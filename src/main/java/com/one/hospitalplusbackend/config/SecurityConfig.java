@@ -31,16 +31,13 @@ public class SecurityConfig {
 
         return http
                 .csrf(csrf -> csrf.disable())
-
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-
                 .exceptionHandling(exception -> exception
                         .accessDeniedHandler(customAccessDeniedHandler)
                         .authenticationEntryPoint(customAuthenticationEntryPoint)
                 )
-
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/master-admin/register",
@@ -51,19 +48,18 @@ public class SecurityConfig {
                                 "/v3/api-docs/**"
                         ).permitAll()
 
-                        .requestMatchers("/master-admin/hospitals/**").hasRole("MASTER_ADMIN")
+                        .requestMatchers("/master-admin/logout").hasRole("MASTER_ADMIN")
                         .requestMatchers("/master-admin/update-password").hasRole("MASTER_ADMIN")
+                        .requestMatchers("/master-admin/hospitals/**").hasRole("MASTER_ADMIN")
+                        .requestMatchers("/master-admin/search").hasRole("MASTER_ADMIN")
 
                         .anyRequest().authenticated()
                 )
-
                 .authenticationProvider(authenticationProvider())
-
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 )
-
                 .build();
     }
 
