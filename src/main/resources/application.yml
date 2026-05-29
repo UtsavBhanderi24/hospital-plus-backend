@@ -1,0 +1,40 @@
+server:
+  port: 8085
+  servlet:
+    context-path: /hospital/api
+
+spring:
+  application:
+    name: hospital-plus-backend
+
+  devtools:
+    restart:
+      enabled: false
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/hospital_plus?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+    username: root
+    password: root
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+app:
+  jwt:
+    secret: hospitalplusbackendsecretkeyhospitalplusbackendsecretkey123456789
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-minutes: 10080
+
+logging:
+  level:
+    root: INFO
+    com.one.hospitalplusbackend: DEBUG

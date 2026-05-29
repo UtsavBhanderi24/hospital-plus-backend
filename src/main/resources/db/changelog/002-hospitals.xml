@@ -1,0 +1,248 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="002-create-hospitals-table" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="hospitals"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="hospitals">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="hospital_id" type="VARCHAR(80)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="created_by_master_admin_id" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="name" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="owner_name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="registration_number" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="gst_number" type="VARCHAR(50)"/>
+
+            <column name="phone_number" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="email" type="VARCHAR(150)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="bed_capacity" type="INT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="state" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="city" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="area" type="VARCHAR(150)"/>
+            <column name="zipcode" type="VARCHAR(20)"/>
+
+            <column name="address" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="specialities" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="operational_status" type="VARCHAR(50)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="image_path" type="VARCHAR(500)"/>
+
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true"/>
+            <column name="is_verified" type="BOOLEAN" defaultValueBoolean="true"/>
+
+            <column name="last_login_date" type="DATETIME"/>
+            <column name="last_active_at" type="DATETIME"/>
+
+            <column name="created_date" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_date" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="deleted_date" type="DATETIME"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Existing table support: add missing columns safely -->
+
+    <changeSet id="002-add-owner-name-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="owner_name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="owner_name" type="VARCHAR(150)" defaultValue="Unknown Owner">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-registration-number-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="registration_number"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="registration_number" type="VARCHAR(100)" defaultValue="TEMP-REG">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-bed-capacity-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="bed_capacity"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="bed_capacity" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-city-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="city"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="city" type="VARCHAR(100)" defaultValue="Unknown City">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-specialities-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="specialities"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="specialities" type="VARCHAR(1000)" defaultValue="General">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-operational-status-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="operational_status"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="operational_status" type="VARCHAR(50)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-image-path-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="image_path"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="image_path" type="VARCHAR(500)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="002-add-last-active-at-column" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="hospitals"/>
+            <not>
+                <columnExists tableName="hospitals" columnName="last_active_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="hospitals">
+            <column name="last_active_at" type="DATETIME"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Indexes -->
+
+    <changeSet id="002-add-hospital-email-index" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="hospitals" indexName="idx_hospital_email"/>
+            </not>
+        </preConditions>
+
+        <createIndex tableName="hospitals" indexName="idx_hospital_email">
+            <column name="email"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="002-add-hospital-created-by-index" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="hospitals" indexName="idx_hospital_created_by"/>
+            </not>
+        </preConditions>
+
+        <createIndex tableName="hospitals" indexName="idx_hospital_created_by">
+            <column name="created_by_master_admin_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="002-add-hospital-search-index" author="utsav">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="hospitals" indexName="idx_hospital_search"/>
+            </not>
+        </preConditions>
+
+        <createIndex tableName="hospitals" indexName="idx_hospital_search">
+            <column name="hospital_id"/>
+            <column name="name"/>
+            <column name="owner_name"/>
+            <column name="registration_number"/>
+            <column name="city"/>
+            <column name="state"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
